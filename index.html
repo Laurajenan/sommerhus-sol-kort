@@ -1,0 +1,290 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Summerhouse garden sun map</title><style>body{background:#eef0ea;margin:0;padding:24px;display:flex;justify-content:center}</style></head><body><style>
+#sg-root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#22251f;background:#fbfcf9;border:1px solid #e1e5db;border-radius:14px;padding:16px 18px;max-width:820px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+#sg-root h3{margin:0 0 2px;font-size:17px}
+#sg-root .sub{color:#7c8273;font-size:12.5px;margin-bottom:12px}
+.sg-main{display:flex;gap:18px;flex-wrap:wrap}.sg-left{position:relative}
+#sg-cv{border-radius:10px;border:1px solid #dfe3d9;cursor:crosshair;display:block}
+.sg-tip{position:absolute;display:none;background:#23271f;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;pointer-events:none;white-space:nowrap;z-index:5}
+.sg-right{flex:1;min-width:230px}
+.sg-period{font-weight:700;font-size:15px;margin-top:2px}
+.sg-sun{color:#5f6655;font-size:12.5px;margin:3px 0 9px;line-height:1.4}
+.sg-terr{font-size:12px;color:#7a5526;background:#f6eedf;border-radius:7px;padding:6px 9px;margin-bottom:11px}
+.sg-stats .st{display:flex;align-items:center;font-size:13px;padding:4px 0;border-bottom:1px dashed #e6e9e0}
+.sg-stats .st b{margin-left:auto;font-size:14px}
+.sw{width:13px;height:13px;border-radius:3px;display:inline-block;margin-right:8px}
+.sw.full{background:#f5c63f}.sw.part{background:#56b85a}.sw.shade{background:#34619c}
+.sw.best{background:none;color:#caa200;width:auto;margin-right:6px;font-size:14px}
+.sg-legbar{height:12px;border-radius:6px;margin:14px 0 3px;background:linear-gradient(to right,#27314f 0%,#34619c 15%,#2f9aa6 30%,#56b85a 45%,#bcd23a 60%,#f5c63f 75%,#f79d36 100%)}
+.sg-legticks{display:flex;justify-content:space-between;font-size:10.5px;color:#8b9180}
+#sg-timeleg{display:flex;gap:18px;align-items:center;font-size:12.5px;color:#5f6655;margin:14px 0 3px}
+#sg-timeleg i{width:14px;height:14px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:-2px}
+.sg-obst{display:flex;gap:13px;flex-wrap:wrap;font-size:11.5px;color:#5f6655;margin-top:8px}
+.sg-obst span{display:flex;align-items:center}.sg-obst i{width:11px;height:11px;border-radius:2px;display:inline-block;margin-right:5px}
+.sg-plant{margin-top:11px;font-size:12px;line-height:1.5;color:#3f4537;background:#f1f4ec;border-radius:8px;padding:9px 11px}
+.sg-plant b{color:#2b3d22}
+.sg-modeseg{display:inline-flex;border:1px solid #cdd4c4;border-radius:9px;overflow:hidden;margin:15px 0 0}
+.sg-modeseg .seg{font:inherit;font-size:12.5px;padding:6px 13px;border:none;background:#fff;cursor:pointer;color:#39402f}
+.sg-modeseg .seg.on{background:#2b6b34;color:#fff}
+.sg-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+.sg-controls button{font:inherit;font-size:12.5px;padding:6px 11px;border-radius:8px;border:1px solid #cdd4c4;background:#fff;cursor:pointer;color:#39402f}
+.sg-controls button:hover{background:#f2f5ec}.sg-controls button.on{background:#2b6b34;color:#fff;border-color:#2b6b34}
+.msl{display:flex;align-items:center;gap:8px;flex:1;min-width:150px}.msl input{flex:1}
+#sg-mlabel,#sg-tlabel{font-weight:700;font-size:13px;min-width:30px}
+#sg-timewrap{display:flex;align-items:center;gap:10px;flex:1;min-width:200px}
+.sg-foot{font-size:11px;color:#969c8a;margin-top:10px;line-height:1.5}
+</style>
+
+<div id="sg-root">
+  <h3>Summerhouse garden sun map</h3>
+  <div class="sub">~55°N · summerhouse plot · hours of direct sun per day, by area</div>
+  <div class="sg-main">
+    <div class="sg-left"><canvas id="sg-cv"></canvas><div id="sg-tip" class="sg-tip"></div></div>
+    <div class="sg-right">
+      <div class="sg-period" id="sg-period"></div>
+      <div class="sg-sun" id="sg-sun"></div>
+      <div class="sg-terr" id="sg-terr"></div>
+      <div class="sg-stats" id="sg-stats">
+        <div class="st"><span class="sw full"></span>Full sun (≥6 h)<b id="sg-full"></b></div>
+        <div class="st"><span class="sw part"></span>Partial (3–6 h)<b id="sg-part"></b></div>
+        <div class="st"><span class="sw shade"></span>Shade (&lt;3 h)<b id="sg-shade"></b></div>
+        <div class="st"><span class="sw best">★</span>Sunniest open spot<b id="sg-best"></b></div>
+      </div>
+      <div class="sg-legbar" id="sg-legbar"></div>
+      <div class="sg-legticks" id="sg-legticks"><span>0 h</span><span>3</span><span>6</span><span>9 h+</span></div>
+      <div id="sg-timeleg" style="display:none"><span><i style="background:#f3c64a"></i>In sun now</span><span><i style="background:#6c7a95"></i>In shade now</span></div>
+      <div class="sg-obst">
+        <span><i style="background:#666670"></i>Buildings</span>
+        <span><i style="background:#265c2e"></i>Trees</span>
+        <span><i style="background:#7ba35f"></i>Hedge</span>
+        <span><i style="background:#fff;border:1.5px dashed #9c6a33"></i>🪑 Terraces</span>
+      </div>
+      <div class="sg-plant" id="sg-plant">
+        <b>🍅 Full sun (≥6 h):</b> tomatoes, beans, squash, most veg &amp; herbs, sun-loving flowers.<br>
+        <b>🥬 Partial (3–6 h):</b> lettuce, spinach, kale, peas, currants, many perennials.<br>
+        <b>🌿 Shade (&lt;3 h):</b> hostas, ferns, ground cover — not productive veg.
+      </div>
+    </div>
+  </div>
+  <div class="sg-modeseg">
+    <button id="sg-mhours" class="seg on">☀ Sun-hours</button>
+    <button id="sg-mtime" class="seg">🕐 Time of day</button>
+  </div>
+  <div class="sg-controls">
+    <button id="sg-season">🌱 Growing season</button>
+    <button id="sg-year">Year avg</button>
+    <span class="msl"><input id="sg-slider" type="range" min="0" max="11" value="5" autocomplete="off"><span id="sg-mlabel">Jun</span></span>
+    <button id="sg-play">▶ Play year</button>
+    <span id="sg-timewrap" style="display:none">
+      <span class="msl"><input id="sg-tslider" type="range" min="4" max="20" value="12" step="0.25" autocomplete="off"><span id="sg-tlabel">13:00</span></span>
+      <button id="sg-playday">▶ Play day</button>
+    </span>
+  </div>
+  <div class="sg-foot"><b>Sun-hours</b> = total direct sun per day, by area. <b>Time of day</b> = where the sun &amp; shadows fall at one moment — drag the time slider or hit Play day to watch them sweep (pick the month first). Built from your annotated photo: house, garage, anneks, two terraces, 10 deciduous trees, low hedges. North up, flat ground; diffuse skylight not counted.</div>
+</div>
+<script>
+const DATA={"typStr":"....................................................................................................................ttt.........................................tttt......................................hhhttttt...........................ttt....hhhhh.ttttt..........................ttttthhhhh....tttth..........................tttttth...........hh........................htttttt............hh.....................hhhhtttttt...tt........h.................tttthh..ttttt....tt........hh...............tttttt.....tt.....tt........hh...............tttttt.......................hh..............tttttt.......................hh..............tttttt........................h...............tttt.........................hh...............h............tttt...........hh...............hh...........tttt............h...............hh...........tttt............hh...............h...........tttt............hh...............hh...........................h...............hh.....................p..ttthh..............hh..................pppp..tttth...............h...............ppppppppHttt.h...............hh...........ppppppppppHH....hh..............hh...........pppppppHHHHH....hh...............h...........pppHHHHHHHHHH....h...............hh..........HHHHHHHHHHHHH....hh..............hh..........HHHHHHHHHHHHH....hh...............h...........HHHHHHHHHHHH.....h...............hh..........HHHHHHHHHHHHH....hh..............hh..........HHHHHHHHHHHHH....hh...............h.....AAA...HHHHHHHHpppp.....hh..............hh..AAAAAA..HHHHHHppppppH..ttth..............hh..AAAAAA..HHHHHHppppppHt.ttth..............hh...AAAAA...HHHHHpppppppt..t.hh..............h...AAAAAA..HHHHHHppppppH..tthh..............hh..AAAAAA..HHHHHHpppH.....ttth..............hh...AAAAA...HHHHH.........tt.hh..............h...AAAAA...HH...............hh..............hh..AAAAAA....................h..............hh...AAAAA..................hhhh..............h...AA...................hhhh................hh.....GGGG...........hhhhh..................hh...GGGGGG.........hhhh......................h...GGGGGG......hhhhh........................hh...GGGGGG...hhhh...........................hh...GGGGGG.hhhh.............................hh...GGGGhhhh................................tttttt.hhhh.................................tttttttthh..................................ttttttttt....................................tttttttttt...................................tttttttttt...................................tttttttttt...................................ttttttttt.........................","heiStr":"00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000;;;00000000000000000000000000000000000000000;;;;00000000000000000000000000000000000000333;;;;;000000000000000000000000000;;;0000333330;;;;;00000000000000000000000000;;;;;333330000;;;;300000000000000000000000000;;;;;;300000000000330000000000000000000000003;;;;;;000000000000330000000000000000000003333;;;;;;0008800000000300000000000000000;;;;3300;;;;;0000880000000033000000000000000;;;;;;00000;;00000880000000033000000000000000;;;;;;000000000000000000000003300000000000000;;;;;;000000000000000000000003300000000000000;;;;;;0000000000000000000000003000000000000000;;;;00000000000000000000000003300000000000000030000000000008888000000000003300000000000000033000000000008888000000000000300000000000000033000000000008888000000000000330000000000000003000000000008888000000000000330000000000000003300000000000000000000000000030000000000000003300000000000000000000000088833000000000000003300000000000000000000000088883000000000000000300000000000000000000000<8880300000000000000033000000000000000000000<<0000330000000000000033000000000000000000<<<<<000033000000000000000300000000000000<<<<<<<<<<00003000000000000000330000000000<<<<<<<<<<<<<00003300000000000000330000000000<<<<<<<<<<<<<000033000000000000000300000000000<<<<<<<<<<<<000003000000000000000330000000000<<<<<<<<<<<<<00003300000000000000330000000000<<<<<<<<<<<<<000033000000000000000300000777000<<<<<<<<0000000003300000000000000330077777700<<<<<<000000<00888300000000000000330077777700<<<<<<000000<808883000000000000003300077777000<<<<<0000000800803300000000000000300077777700<<<<<<000000<00883300000000000000330077777700<<<<<<000<000008883000000000000003300077777000<<<<<0000000008803300000000000000300077777000<<000000000000000330000000000000033007777770000000000000000000030000000000000033000777770000000000000000003333000000000000003000770000000000000000000333300000000000000003300000666600000000000333330000000000000000003300066666600000000033330000000000000000000000300066666600000033333000000000000000000000000330006666660003333000000000000000000000000000330006666660333300000000000000000000000000000330006666333300000000000000000000000000000000>>>>>>03333000000000000000000000000000000000>>>>>>>>330000000000000000000000000000000000>>>>>>>>>000000000000000000000000000000000000>>>>>>>>>>00000000000000000000000000000000000>>>>>>>>>>00000000000000000000000000000000000>>>>>>>>>>00000000000000000000000000000000000>>>>>>>>>0000000000000000000000000","nx":45,"ny":56,"cell":0.8,"gx0":-1.6,"gy0":-1.6,"poly":[[10.345799999999999,40.9822],[32.6414,31.839399999999994],[21.4936,0],[0,7.4586]],"house":[[13.542681844642438,19.7957551245003],[16.855727437096647,30.53105014501084],[26.10478295508583,27.67667655213858],[22.791737362631622,16.94138153162804]],"garage":[[11.967218820578475,33.67267648838607],[13.310526596817597,38.02541021294385],[17.663260321375375,36.682102436704724],[16.319952545136253,32.329368712146945]],"anneks":[[8.772750540589968,24.865303302066724],[11.213054255480362,32.772644021634044],[15.219454234577901,31.536219147702027],[12.779150519687507,23.62887842813471]],"terraces":[{"poly":[[19.81939623964675,24.93604517963054],[21.060092104616835,28.95628449402973],[25.5042705510412,27.58475573903274],[24.263574686071117,23.56451642463355]],"label":"North"},{"poly":[[13.246018329370571,18.010091950983718],[13.962517623389854,20.331771833929917],[22.283987313249543,17.763662766963648],[21.56748801923026,15.44198288401745]],"label":"South"}],"trees":[[10.947299999999998,41.2228,3.98995],[15.1578,6.5363,1.18295],[25.463499999999996,26.6264,1.14285],[20.0901,2.1253,2.0852],[2.3659,8.822,2.5864499999999997],[24.661499999999997,16.441,1.4235499999999999],[9.423499999999999,5.0927,2.6064999999999996],[13.513699999999998,12.7518,1.82455],[28.230399999999996,25.663999999999998,1.1628999999999998],[28.871999999999993,28.551199999999998,1.1628999999999998]],"lat":54.9,"lon":12.1,"maxH":7};
+// Sun-hours + time-of-day sim, discrete model with seasonal trees + terraces. Validated vs Python.
+function leaf(doy){ if(doy<80||doy>318)return 0.35; if(doy<108)return 0.35+(doy-80)/28*0.65; if(doy<288)return 1.0; if(doy<318)return 1.0-(doy-288)/30*0.65; return 0.35; }
+function makeModel(D){
+  const {typStr,heiStr,nx,ny}=D;
+  const base=new Float32Array(nx*ny), tree=new Uint8Array(nx*ny);
+  for(let k=0;k<base.length;k++){ base[k]=(heiStr.charCodeAt(k)-48)/2; if(typStr[k]==='t')tree[k]=1; }
+  return {typStr,nx,ny,cell:D.cell,gx0:D.gx0,gy0:D.gy0,lat:D.lat,lon:D.lon,base,tree,maxH:D.maxH||7,
+          poly:D.poly,house:D.house,garage:D.garage,anneks:D.anneks,terraces:D.terraces||[],trees:D.trees};
+}
+function solar(doy,t,lat){
+  const g=2*Math.PI/365*(doy-1+(t-12)/24);
+  const dec=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+  const Ha=(15*(t-12))*Math.PI/180, phi=lat*Math.PI/180;
+  let se=Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(Ha); se=Math.max(-1,Math.min(1,se));
+  const el=Math.asin(se);
+  let cA=(Math.sin(dec)-Math.sin(phi)*Math.sin(el))/(Math.cos(phi)*Math.cos(el)+1e-9); cA=Math.max(-1,Math.min(1,cA));
+  let A=Math.acos(cA); if(t>12)A=2*Math.PI-A;
+  return {el:el*180/Math.PI,az:A*180/Math.PI,dec};
+}
+function eqOfTime(doy){const g=2*Math.PI/365*(doy-1);return 229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));}
+function clockOf(doy,tsolar,lon){const tc=4*(lon-15)+eqOfTime(doy);const dst=(doy>=85&&doy<=302)?1:0;return tsolar-tc/60+dst;}
+function dayInfo(doy,lat,lon){
+  const phi=lat*Math.PI/180,dec=solar(doy,12,lat).dec; let x=-Math.tan(phi)*Math.tan(dec); x=Math.max(-1,Math.min(1,x));
+  const H0=Math.acos(x)*180/Math.PI,dl=2*H0/15,noonEl=solar(doy,12,lat).el;
+  return {dl,noonEl,sunrise:clockOf(doy,12-dl/2,lon),sunset:clockOf(doy,12+dl/2,lon)};
+}
+function inPoly(x,y,P){let inside=false,n=P.length,j=n-1;for(let i=0;i<n;i++){const xi=P[i][0],yi=P[i][1],xj=P[j][0],yj=P[j][1];if(((yi>y)!=(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside;j=i;}return inside;}
+function sunHoursMap(M,doy,stepMin=10){
+  const {nx,ny,cell,gx0,gy0,lat,base,tree,poly,maxH}=M, lf=leaf(doy);
+  const eff=new Float32Array(nx*ny); for(let k=0;k<eff.length;k++)eff[k]=tree[k]?base[k]*lf:base[k];
+  const out=new Float32Array(nx*ny).fill(NaN), samp=[], dt=stepMin/60;
+  for(let t=4;t<=20.0001;t+=dt){const {el,az}=solar(doy,t,lat); if(el>0.5)samp.push([Math.sin(az*Math.PI/180),Math.cos(az*Math.PI/180),Math.tan(el*Math.PI/180),dt]);}
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const idx=j*nx+i;
+    if(base[idx]>0)continue;
+    const xw=gx0+(i+0.5)*cell, yw=gy0+(j+0.5)*cell;
+    if(!inPoly(xw,yw,poly))continue;
+    let tot=0;
+    for(const s of samp){const dx=s[0],dy=s[1],te=s[2];const dmax=maxH/te;let blk=false,d=cell*0.6;
+      while(d<=dmax){const gx=Math.floor((xw+dx*d-gx0)/cell),gy=Math.floor((yw+dy*d-gy0)/cell);
+        if(gx>=0&&gx<nx&&gy>=0&&gy<ny&&eff[gy*nx+gx]>=d*te){blk=true;break;} d+=cell*0.7;}
+      if(!blk)tot+=s[3];}
+    out[idx]=tot;
+  }
+  return out;
+}
+// lit/shadow at one instant: 1=in sun, 0=in shadow, NaN=obstacle/outside
+function shadowMap(M,doy,tsolar){
+  const {nx,ny,cell,gx0,gy0,lat,base,tree,poly,maxH}=M, lf=leaf(doy);
+  const {el,az}=solar(doy,tsolar,lat);
+  const dx=Math.sin(az*Math.PI/180),dy=Math.cos(az*Math.PI/180),te=Math.tan(el*Math.PI/180);
+  const out=new Float32Array(nx*ny).fill(NaN);
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const idx=j*nx+i;
+    if(base[idx]>0)continue;
+    const xw=gx0+(i+0.5)*cell, yw=gy0+(j+0.5)*cell;
+    if(!inPoly(xw,yw,poly))continue;
+    if(el<=0){out[idx]=0;continue;}
+    let blk=false,d=cell*0.6,dmax=maxH/te;
+    while(d<=dmax){const gx=Math.floor((xw+dx*d-gx0)/cell),gy=Math.floor((yw+dy*d-gy0)/cell);
+      if(gx>=0&&gx<nx&&gy>=0&&gy<ny){const h=tree[gy*nx+gx]?base[gy*nx+gx]*lf:base[gy*nx+gx]; if(h>=d*te){blk=true;break;}} d+=cell*0.7;}
+    out[idx]=blk?0:1;
+  }
+  return {map:out,el,az};
+}
+function stats(map,typStr){let n=0,f=0,p=0,s=0,mx=0;for(let k=0;k<map.length;k++){const v=map[k]; if(!isNaN(v)&&(!typStr||typStr[k]==='.')){n++;if(v>=6)f++;else if(v>=3)p++;else s++;if(v>mx)mx=v;}}return{n,full:100*f/n,part:100*p/n,shade:100*s/n,mx};}
+
+/* UI: sun-hours + time-of-day modes. Assumes DATA, makeModel, sunHoursMap, shadowMap, dayInfo, clockOf, inPoly, solar in scope. */
+(function(){
+  const D=DATA, M=makeModel(D), lat=D.lat, lon=D.lon;
+  const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const MFULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const MDOY=[15,46,74,105,135,166,196,227,258,288,319,349];
+  const maps=MDOY.map(d=>sunHoursMap(M,d));
+  function avg(idx){const a=new Float32Array(M.nx*M.ny).fill(NaN);for(let k=0;k<a.length;k++){let s=0,c=0;for(const m of idx){const v=maps[m][k];if(!isNaN(v)){s+=v;c++;}}if(c)a[k]=s/c;}return a;}
+  const seasonMap=avg([4,5,6,7]), yearMap=avg([0,1,2,3,4,5,6,7,8,9,10,11]);
+
+  const cell=M.cell,gx0=M.gx0,gy0=M.gy0,nx=M.nx,ny=M.ny,T=M.typStr;
+  const terrCells=M.terraces.map(tr=>{const a=[];for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const idx=j*nx+i;if(T[idx]==='p'){const xw=gx0+(i+0.5)*cell,yw=gy0+(j+0.5)*cell;if(inPoly(xw,yw,tr.poly))a.push(idx);}}return a;});
+
+  const xmin=gx0,xmax=gx0+nx*cell,ymin=gy0,ymax=gy0+ny*cell;
+  const CW=440,CH=Math.round(CW*(ymax-ymin)/(xmax-xmin)),PAD=22;
+  const sc=Math.min((CW-2*PAD)/(xmax-xmin),(CH-2*PAD)/(ymax-ymin));
+  const offx=(CW-(xmax-xmin)*sc)/2, offy=(CH-(ymax-ymin)*sc)/2;
+  const Xc=x=>offx+(x-xmin)*sc, Yc=y=>CH-(offy+(y-ymin)*sc);
+  function toWorld(px,py){return [(px-offx)/sc+xmin,(CH-py-offy)/sc+ymin];}
+  const cv=document.getElementById('sg-cv'),ctx=cv.getContext('2d');
+  const dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1));
+  cv.width=CW*dpr;cv.height=CH*dpr;cv.style.width=CW+'px';cv.style.height=CH+'px';ctx.scale(dpr,dpr);
+
+  const STOPS=[[0,'#27314f'],[1.5,'#34619c'],[3,'#2f9aa6'],[4.5,'#56b85a'],[6,'#bcd23a'],[7.5,'#f5c63f'],[10,'#f79d36']];
+  const hx=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];
+  function colr(h){if(h<=0)return STOPS[0][1];for(let i=1;i<STOPS.length;i++){if(h<=STOPS[i][0]){const a=STOPS[i-1],b=STOPS[i],t=(h-a[0])/(b[0]-a[0]),ca=hx(a[1]),cb=hx(b[1]);return'rgb('+Math.round(ca[0]+(cb[0]-ca[0])*t)+','+Math.round(ca[1]+(cb[1]-ca[1])*t)+','+Math.round(ca[2]+(cb[2]-ca[2])*t)+')';}}return STOPS[6][1];}
+  function pc(p){return p.map(q=>[Xc(q[0]),Yc(q[1])]);}
+  function pth(c){ctx.beginPath();ctx.moveTo(c[0][0],c[0][1]);for(let i=1;i<c.length;i++)ctx.lineTo(c[i][0],c[i][1]);ctx.closePath();}
+  function fillPoly(p,fill,stroke){const c=pc(p);pth(c);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.2;ctx.stroke();}return c;}
+  function cen(c){let x=0,y=0;for(const q of c){x+=q[0];y+=q[1];}return[x/c.length,y/c.length];}
+  function lab(c,txt,col,fs){const m=cen(c);ctx.fillStyle=col;ctx.font=(fs||10)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,m[0],m[1]);}
+  function star(cx,cy,ro,ri){ctx.beginPath();for(let k=0;k<10;k++){const r=k%2?ri:ro,a=-Math.PI/2+k*Math.PI/5,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);k?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();}
+
+  let mode='hours', cur=seasonMap, curMonth=5, curAz=180, curEl=0;
+  function draw(map){
+    ctx.clearRect(0,0,CW,CH);ctx.fillStyle='#eef1ea';ctx.fillRect(0,0,CW,CH);
+    const w=Math.ceil(cell*sc)+1;
+    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const idx=j*nx+i,v=map[idx],cx=Xc(gx0+i*cell),cy=Yc(gy0+(j+1)*cell);
+      if(!isNaN(v)){ctx.fillStyle=mode==='time'?(v>0.5?'#f3c64a':'#6c7a95'):colr(v);ctx.fillRect(cx,cy,w,w);}
+      else if(T[idx]==='h'){ctx.fillStyle='#7ba35f';ctx.fillRect(cx,cy,w,w);}}
+    for(const t of M.trees){ctx.beginPath();ctx.arc(Xc(t[0]),Yc(t[1]),Math.max(3,t[2]*sc),0,7);ctx.fillStyle='rgba(38,92,46,0.92)';ctx.fill();ctx.strokeStyle='#1d4a26';ctx.lineWidth=1;ctx.stroke();}
+    if(M.house)lab(fillPoly(M.house,'#666670','#3f3f47'),'House','#fff');
+    if(M.garage)lab(fillPoly(M.garage,'#8a8a92','#54545c'),'Garage','#fff');
+    if(M.anneks)lab(fillPoly(M.anneks,'#8a8a92','#54545c'),'Anneks','#fff');
+    for(const tr of M.terraces){const c=pc(tr.poly);ctx.save();ctx.setLineDash([3,2]);ctx.strokeStyle='#8a5a25';ctx.lineWidth=1.8;pth(c);ctx.stroke();ctx.restore();lab(c,'🪑',null,12);}
+    pth(pc(M.poly));ctx.setLineDash([5,4]);ctx.strokeStyle='#c0392b';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);
+    if(mode==='hours'){let bi=-1,bv=-1;for(let k=0;k<map.length;k++){if(!isNaN(map[k])&&T[k]==='.'&&map[k]>bv){bv=map[k];bi=k;}}
+      if(bi>=0){const i=bi%nx,j=(bi/nx|0);star(Xc(gx0+(i+0.5)*cell),Yc(gy0+(j+0.5)*cell),7,3.2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#222';ctx.lineWidth=1.5;ctx.stroke();}}
+    if(mode==='time'&&curEl>0)drawSun();
+    const ax=CW-26,ay=26;ctx.strokeStyle='#333';ctx.fillStyle='#333';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(ax,ay+13);ctx.lineTo(ax,ay-13);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(ax,ay-13);ctx.lineTo(ax-4,ay-6);ctx.lineTo(ax+4,ay-6);ctx.closePath();ctx.fill();
+    ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText('N',ax,ay-15);
+    ctx.save();ctx.fillStyle='#8a8170';ctx.font='italic 11px system-ui';ctx.translate(Xc(2.0),Yc(24));ctx.rotate(-Math.PI/2.7);ctx.fillText('Road',0,0);ctx.restore();
+    const sb=10*sc,sx=14,sy=CH-14;ctx.strokeStyle='#444';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+sb,sy);ctx.stroke();
+    ctx.textAlign='left';ctx.fillStyle='#444';ctx.font='10px system-ui';ctx.fillText('10 m',sx,sy-4);
+  }
+  function drawSun(){
+    const mx=CW/2,my=CH/2,dx=Math.sin(curAz*Math.PI/180),dy=-Math.cos(curAz*Math.PI/180);
+    const R=Math.min(CW,CH)*0.46, sx=mx+dx*R, sy=my+dy*R;
+    ctx.save();ctx.strokeStyle='rgba(240,180,40,0.55)';ctx.lineWidth=2;ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(mx+dx*30,my+dy*30);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#f4b223';ctx.strokeStyle='#e89a0c';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(sx,sy,9,0,7);ctx.fill();ctx.stroke();
+    for(let k=0;k<8;k++){const a=k*Math.PI/4;ctx.beginPath();ctx.moveTo(sx+Math.cos(a)*12,sy+Math.sin(a)*12);ctx.lineTo(sx+Math.cos(a)*16,sy+Math.sin(a)*16);ctx.stroke();}
+    ctx.restore();
+  }
+
+  const $=id=>document.getElementById(id);
+  const disp=(id,on)=>{const e=$(id);if(e)e.style.display=on?'':'none';};
+  function statHours(map){let n=0,f=0,p=0,s=0,mx=0;for(let k=0;k<map.length;k++){const v=map[k];if(!isNaN(v)&&T[k]==='.'){n++;if(v>=6)f++;else if(v>=3)p++;else s++;if(v>mx)mx=v;}}return{f:100*f/n,p:100*p/n,s:100*s/n,mx};}
+  function terrAvg(ci,map){let s=0,c=0;for(const idx of ci){if(!isNaN(map[idx])){s+=map[idx];c++;}}return c?s/c:0;}
+  function litPct(map){let n=0,l=0;for(let k=0;k<map.length;k++){if(!isNaN(map[k])&&T[k]==='.'){n++;if(map[k]>0.5)l++;}}return n?100*l/n:0;}
+  function clk(h){if(h<0)h+=24;if(h>=24)h-=24;const hh=Math.floor(h),mm=Math.round((h-hh)*60);return(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+(mm===60?'00':mm);}
+  const COMP=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+  const compass=a=>COMP[Math.round(a/22.5)%16];
+
+  function infoHours(label){
+    const s=statHours(cur);$('sg-full').textContent=s.f.toFixed(0)+'%';$('sg-part').textContent=s.p.toFixed(0)+'%';$('sg-shade').textContent=s.s.toFixed(0)+'%';$('sg-best').textContent=s.mx.toFixed(1)+' h';
+    $('sg-terr').textContent='🪑 Terrace sun — '+M.terraces.map((tr,k)=>tr.label+' '+terrAvg(terrCells[k],cur).toFixed(1)+' h').join(' · ');
+    let pt,su;
+    if(label==='season'){const dl=[4,5,6,7].map(m=>dayInfo(MDOY[m],lat,lon).dl).reduce((a,b)=>a+b,0)/4;pt='Growing season · May–Aug';su='Daylight ≈'+dl.toFixed(1)+' h avg · midday sun ~50–58°';}
+    else if(label==='year'){pt='Whole-year average';su='Daylight 7–17 h · midday sun 12–58° · trees bare in winter';}
+    else{const di=dayInfo(MDOY[label],lat,lon);pt=MFULL[label]+' (15th)';su='Daylight '+di.dl.toFixed(1)+' h · sun up '+clk(di.sunrise)+'–'+clk(di.sunset)+' · midday '+di.noonEl.toFixed(0)+'°';}
+    $('sg-period').textContent=pt;$('sg-sun').textContent=su;
+  }
+  function infoTime(ts){
+    const doy=MDOY[curMonth],ck=clockOf(doy,ts,lon);
+    $('sg-period').textContent=MFULL[curMonth]+' 15 · '+clk(ck);
+    $('sg-tlabel').textContent=clk(ck);
+    $('sg-sun').textContent=curEl>0?('☀ Sun in the '+compass(curAz)+' · '+Math.round(curEl)+'° high · '+litPct(cur).toFixed(0)+'% of garden in sun'):'Sun below the horizon';
+    $('sg-terr').textContent='🪑 Right now — '+M.terraces.map((tr,k)=>tr.label+': '+(terrAvg(terrCells[k],cur)>0.5?'☀ sun':'shade')).join(' · ');
+  }
+
+  function showHours(map,label){mode='hours';cur=map;disp('sg-stats',1);disp('sg-legbar',1);disp('sg-legticks',1);disp('sg-plant',1);disp('sg-timeleg',0);draw(map);infoHours(label);}
+  function renderTime(){mode='time';const doy=MDOY[curMonth],ts=+tsl.value;const r=shadowMap(M,doy,ts);cur=r.map;curAz=r.az;curEl=r.el;disp('sg-stats',0);disp('sg-legbar',0);disp('sg-legticks',0);disp('sg-plant',0);disp('sg-timeleg',1);draw(cur);infoTime(ts);}
+
+  // ---- mode toggle ----
+  function setSeg(m){$('sg-mhours').classList.toggle('on',m==='hours');$('sg-mtime').classList.toggle('on',m==='time');
+    ['sg-season','sg-year','sg-play'].forEach(id=>disp(id,m==='hours'));disp('sg-timewrap',m==='time');}
+  $('sg-mhours').addEventListener('click',()=>{if(mode==='hours')return;stopDay();setSeg('hours');setPreset('season');showHours(seasonMap,'season');});
+  $('sg-mtime').addEventListener('click',()=>{if(mode==='time')return;stopPlay();setSeg('time');setPreset(null);setupTime(true);renderTime();});
+
+  // ---- month slider (shared) ----
+  const sl=$('sg-slider');const loadAt=(window.performance&&performance.now)?performance.now():0;
+  sl.addEventListener('input',()=>{const now=(window.performance&&performance.now)?performance.now():9e9;if(now-loadAt<1500){sl.value=5;return;}
+    curMonth=+sl.value;$('sg-mlabel').textContent=MN[curMonth];
+    if(mode==='time'){setupTime(false);renderTime();}else{setPreset(null);showHours(maps[curMonth],curMonth);}});
+  function setPreset(w){['sg-season','sg-year'].forEach(id=>$(id).classList.toggle('on',id==='sg-'+w));}
+  $('sg-season').addEventListener('click',()=>{setPreset('season');showHours(seasonMap,'season');});
+  $('sg-year').addEventListener('click',()=>{setPreset('year');showHours(yearMap,'year');});
+
+  // ---- time slider ----
+  const tsl=$('sg-tslider');
+  function setupTime(reset){const doy=MDOY[curMonth],di=dayInfo(doy,lat,lon),sr=12-di.dl/2,ss=12+di.dl/2;
+    tsl.min=sr.toFixed(2);tsl.max=ss.toFixed(2);tsl.step=0.25;if(reset||+tsl.value<sr||+tsl.value>ss)tsl.value=12;}
+  tsl.addEventListener('input',()=>{renderTime();});
+
+  // ---- animations ----
+  let playY=null,playD=null;
+  function stopPlay(){if(playY){clearInterval(playY);playY=null;$('sg-play').textContent='▶ Play year';}}
+  function stopDay(){if(playD){clearInterval(playD);playD=null;$('sg-playday').textContent='▶ Play day';}}
+  $('sg-play').addEventListener('click',()=>{if(playY){stopPlay();return;}setPreset(null);$('sg-play').textContent='❚❚ Pause';let m=curMonth;playY=setInterval(()=>{m=(m+1)%12;curMonth=m;sl.value=m;$('sg-mlabel').textContent=MN[m];showHours(maps[m],m);},650);});
+  $('sg-playday').addEventListener('click',()=>{if(playD){stopDay();return;}$('sg-playday').textContent='❚❚ Pause';const stepT=()=>{let v=+tsl.value+0.25;if(v>+tsl.max)v=+tsl.min;tsl.value=v;renderTime();};playD=setInterval(stepT,140);});
+
+  // ---- hover ----
+  const tip=$('sg-tip');
+  cv.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,[wx,wy]=toWorld(px,py),i=Math.floor((wx-gx0)/cell),j=Math.floor((wy-gy0)/cell);
+    if(i<0||i>=nx||j<0||j>=ny){tip.style.display='none';return;}
+    const idx=j*nx+i,v=cur[idx],c=T[idx];let txt;
+    if(!isNaN(v)){if(mode==='time')txt=(c==='p'?'Terrace · ':'')+(v>0.5?'In sun ☀':'In shade');else txt=(c==='p'?'Terrace · ':'')+v.toFixed(1)+' h/day — '+(v>=6?'Full sun':v>=3?'Partial sun':'Shade');}
+    else if(c==='t')txt='Tree (deciduous)';else if(c==='h')txt='Hedge ~1.5 m';else if(c==='H')txt='House';else if(c==='G')txt='Garage';else if(c==='A')txt='Anneks';
+    else{tip.style.display='none';return;}
+    tip.style.display='block';tip.style.left=(px+12)+'px';tip.style.top=(py+8)+'px';tip.textContent=txt;});
+  cv.addEventListener('mouseleave',()=>tip.style.display='none');
+
+  setSeg('hours');setPreset('season');showHours(seasonMap,'season');
+})();
+
+</script></body></html>
